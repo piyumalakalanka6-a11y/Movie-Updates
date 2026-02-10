@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies - CineMax</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E50914',
+                        dark: '#141414',
+                        darker: '#0b0b0b',
+                        gray: { 800: '#1f1f1f', 900: '#181818' }
+                    },
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0b0b;
+            color: #ffffff;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-darker/90 backdrop-blur-md border-b border-white/10">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-3xl font-extrabold tracking-tighter text-primary">CINE<span
+                    class="text-white">MAX</span></a>
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="text-gray-300 hover:text-white transition font-medium">Home</a>
+                <a href="movies.html" class="text-white hover:text-primary transition font-medium">Movies</a>
+                <a href="about.html" class="text-gray-300 hover:text-white transition font-medium">About Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="pt-32 pb-12 container mx-auto px-6">
+        <h1 class="text-4xl font-bold mb-8">All Movies</h1>
+
+        <!-- Filters -->
+        <div class="flex gap-4 mb-8 overflow-x-auto pb-4">
+            <button onclick="filterMovies('All')"
+                class="filter-btn bg-white text-black px-6 py-2 rounded-full font-bold whitespace-nowrap hover:bg-white/90 transition">All</button>
+            <button onclick="filterMovies('Action')"
+                class="filter-btn bg-gray-800 text-white px-6 py-2 rounded-full font-bold whitespace-nowrap hover:bg-primary transition">Action</button>
+            <button onclick="filterMovies('Sci-Fi')"
+                class="filter-btn bg-gray-800 text-white px-6 py-2 rounded-full font-bold whitespace-nowrap hover:bg-primary transition">Sci-Fi</button>
+            <button onclick="filterMovies('Fantasy')"
+                class="filter-btn bg-gray-800 text-white px-6 py-2 rounded-full font-bold whitespace-nowrap hover:bg-primary transition">Fantasy</button>
+            <button onclick="filterMovies('Horror')"
+                class="filter-btn bg-gray-800 text-white px-6 py-2 rounded-full font-bold whitespace-nowrap hover:bg-primary transition">Horror</button>
+        </div>
+
+        <div id="movies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Dynamic Content -->
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        const grid = document.getElementById('movies-grid');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        function renderMovies(data) {
+            grid.innerHTML = '';
+            data.forEach(movie => {
+                const card = document.createElement('div');
+                card.className = 'group relative bg-gray-900 rounded-xl overflow-hidden shadow-lg animate-fade-in';
+                card.innerHTML = `
+                    <div class="aspect-[2/3] overflow-hidden">
+                        <img src="${movie.image}" alt="${movie.title}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
+                            <a href="details.html?id=${movie.id}" class="bg-primary text-white px-6 py-3 rounded-full font-bold transform scale-50 group-hover:scale-100 transition duration-300">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold mb-1">${movie.title}</h3>
+                        <div class="flex justify-between items-center text-sm text-gray-400">
+                            <span>${movie.year}</span>
+                            <span class="text-primary">${movie.genre}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterMovies(genre) {
+            // Update buttons
+            buttons.forEach(btn => {
+                if (btn.textContent === genre || (genre === 'All' && btn.textContent === 'All')) {
+                    btn.classList.remove('bg-gray-800', 'text-white');
+                    btn.classList.add('bg-white', 'text-black');
+                } else {
+                    btn.classList.add('bg-gray-800', 'text-white');
+                    btn.classList.remove('bg-white', 'text-black');
+                }
+            });
+
+            if (genre === 'All') {
+                renderMovies(movieData);
+            } else {
+                const filtered = movieData.filter(m => m.genre === genre);
+                renderMovies(filtered);
+            }
+        }
+
+        // Initial Render
+        renderMovies(movieData);
+    </script>
+</body>
+
+</html>
